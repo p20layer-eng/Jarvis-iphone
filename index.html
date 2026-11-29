@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jarvis">
+<meta name="theme-color" content="#000000">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' blob:; worker-src blob:; manifest-src 'self'; img-src 'self' data: blob: https://tile.openstreetmap.org; media-src blob: mediastream:; connect-src wss://generativelanguage.googleapis.com https://api.open-meteo.com https://geocoding-api.open-meteo.com">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>JARVIS</title>
+<style>
+:root{--c:#6fe3f0;--dim:#5f7b82;--txt:#e8f6f8;--line:#17343a;--mono:ui-monospace,"SF Mono",Menlo,"DejaVu Sans Mono",monospace;--sans:-apple-system,"SF Pro Display","Helvetica Neue",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--txt);font-family:var(--mono);-webkit-user-select:none;user-select:none}
+
+body{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:radial-gradient(circle at 50% 40%,#0b1d21 0,#03090a 55%,#000 100%)}
+button{font:inherit;color:inherit;background:none;border:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:12px;padding:12px 18px}
+#brand{font:700 15px var(--sans);letter-spacing:.42em}
+#state{font-size:12px;letter-spacing:.2em;color:var(--c);flex:1}
+header button{font-size:18px;color:var(--dim);padding:4px 6px}
+nav{display:flex;margin:0 18px;border-bottom:1px solid #14282d}
+nav button{flex:1;padding:9px;font-size:11px;letter-spacing:.22em;color:var(--dim)}
+nav .sel{color:var(--c);border-bottom:1px solid var(--c)}
+main,#panelView{flex:1;min-height:0}
+main{display:flex;flex-direction:column;align-items:center;padding:0 18px}
+#orbwrap{flex:1;min-height:0;width:100%;position:relative}
+#orb{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#cam{position:absolute;right:0;top:12px;width:34%;max-height:48%;object-fit:cover;border:1px solid #2a5961;display:none;background:#000}
+#user{font:13px var(--sans);color:#52717a;text-align:center;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#reply{font:16px/22px var(--sans);text-align:center;max-height:110px;min-height:66px;margin-top:8px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.controls{display:flex;gap:8px;margin:12px 0;width:100%;justify-content:center}
+.controls button{border:1px solid #1d4a52;border-radius:8px;padding:11px 12px;font-size:11px;letter-spacing:.14em;color:var(--dim);background:#06161a}
+.on .led{background:var(--c);box-shadow:0 0 8px var(--c)}.controls .on{color:var(--c)}
+#bar{display:flex;align-items:center;gap:10px;width:100%;border-top:1px solid #14282d;padding:8px 0;color:var(--dim)}
+#input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:16px var(--mono);-webkit-user-select:text;user-select:text}
+#input::placeholder{color:#34494e;font-size:12px;letter-spacing:.2em}
+#meter{display:flex;gap:2px;align-items:flex-end;height:16px}#meter i{width:2px;height:2px;background:var(--c)}
+#panelView{display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 18px 24px}
+body.panel main{display:none}body.panel #panelView{display:block}
+.title{font-size:12px;letter-spacing:.22em;color:var(--c)}
+.sub{font-size:11px;letter-spacing:.08em;color:var(--dim);margin-top:6px;line-height:17px;text-transform:uppercase}
+svg{overflow:visible}svg text{fill:#fff;text-anchor:middle;font-family:var(--sans);font-weight:700}
+svg text.small{fill:var(--dim);font:400 11px var(--mono);letter-spacing:.25em}
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}.gauges svg{width:100%;max-width:165px;height:auto}
+.tools{display:flex;gap:6px;justify-content:center;margin:12px 0}
+.tbtn{border:1px solid #1d4a52;border-radius:4px;padding:9px 13px;font-size:11px;letter-spacing:.14em;color:#9fd9e0;background:#06161a}
+.sec{margin-top:18px;padding-top:12px;border-top:1px solid #12262a}
+#wbox{height:103px;border:1px solid #2a4b52;background:linear-gradient(135deg,#12282d,#050c0e 70%);position:relative}
+#wtemp{position:absolute;left:16px;top:10px;font:700 31px var(--sans)}
+#wcity{position:absolute;left:76px;top:20px;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+#wdesc{position:absolute;left:76px;top:39px;font-size:12px;color:var(--dim)}
+#wicon{position:absolute;right:16px;top:14px;font-size:21px;color:var(--c)}
+#wmin,#wmax{position:absolute;top:73px;font-size:12px;color:var(--dim)}#wmin{left:16px}#wmax{right:18px}
+#wbar{position:absolute;left:50px;right:52px;top:79px;height:1px;background:#31545b}
+#wdot{position:absolute;top:-3px;width:7px;height:7px;margin-left:-3px;border-radius:50%;background:var(--c);left:50%}
+.count{margin-top:7px;font-size:11px;letter-spacing:.2em;color:var(--dim)}.count b{font:700 24px var(--sans);color:#fff;margin-right:9px}
+#noteList div{display:flex;align-items:center;gap:10px;font-size:13px;color:#a9bdc1;padding:4px 0}#noteList span{flex:1;overflow-wrap:anywhere}#noteList button{color:var(--c);padding:6px 12px}
+#map{margin-top:6px;height:150px;border:1px solid #24464d;position:relative;overflow:hidden;background:#04171c}
+#tiles{position:absolute;inset:0;filter:grayscale(1) invert(1) sepia(1) hue-rotate(140deg) saturate(4) brightness(.62) contrast(1.15)}
+#tiles img{position:absolute;width:256px;height:256px;max-width:none}
+#map .d{position:absolute;left:50%;top:72px;width:7px;height:7px;margin-left:-3px;border-radius:50%;background:#c9fbff;box-shadow:0 0 9px var(--c)}
+#coords{position:absolute;right:8px;bottom:6px;font-size:11px;text-shadow:0 0 4px #000}
+.modal{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:9;padding:calc(env(safe-area-inset-top) + 12px) 14px 14px}
+.modal.show{display:flex}
+.card{width:100%;max-width:520px;max-height:100%;overflow:auto;background:#050f12;border:1px solid #24505a;border-radius:10px;padding:20px}
+.card h2{font-size:14px;letter-spacing:.22em;color:var(--c);margin-bottom:8px}
+.card label{display:block;font-size:11px;letter-spacing:.12em;color:#8aa6ac;margin:14px 0 6px}
+.card input:not([type=checkbox]),.card select{width:100%;background:#020708;border:1px solid #1d4048;border-radius:5px;padding:10px;color:#fff;font:16px var(--mono);-webkit-user-select:text;user-select:text}
+.card p,.card li{font:13px/1.6 var(--sans);color:#a9c0c5}.card ul{padding-left:18px}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+a{color:var(--c)}
+</style>
+</head>
+<body>
+<header><span id="brand">JARVIS</span><span id="state">HAZIR</span><button id="bModels" aria-label="AI Modelleri">◈</button><button id="bSettings" aria-label="Ayarlar">⚙</button><button id="bInfo" aria-label="Bilgi">ⓘ</button></header>
+<nav><button id="tabMain" class="sel">ASİSTAN</button><button id="tabPanel">PANEL</button></nav>
+<main>
+  <div id="orbwrap"><canvas id="orb" width="1040" height="1040"></canvas><video id="cam" autoplay playsinline muted></video></div>
+  <div id="user"></div><div id="reply"><div id="replyText"></div></div>
+  <div class="controls"><button id="bMic"><span class="led"></span>MİKROFON</button><button id="bCam"><span class="led"></span>KAMERA</button><button id="bFlip" hidden>⟲ ÇEVİR</button></div>
+  <div id="bar"><button id="bAttach" aria-label="Dosya ekle">📎</button><input id="input" placeholder="KONUŞ YA DA YAZ" autocomplete="off" enterkeyhint="send"><div id="meter"></div><input type="file" id="file" accept="image/*,.txt,.md,.csv,.json" hidden></div>
+</main>
+<div id="panelView">
+  <div class="gauges">
+    <div><svg viewBox="-95 -95 190 190"><g id="ticks1"></g><circle r="71" fill="none" stroke="#0d2429" stroke-width="7"/><path id="arcMin" fill="none" stroke="#63cbd8" stroke-width="7"/><path id="arcSec" fill="none" stroke="#d9794a" stroke-width="2"/><g id="hand"><path d="M0 -52V-82" stroke="#6fe3f0" stroke-width="1.5"/><circle cy="-82" r="3" fill="#6fe3f0"/></g><text id="bigclock" y="8" font-size="25">--:--</text></svg><div class="title">ZAMAN</div><div class="sub" id="date"></div></div>
+    <div><svg viewBox="-95 -95 190 190"><g id="ticks3"></g><circle r="64" fill="none" stroke="#0d2429" stroke-width="6"/><path id="tArc" fill="none" stroke="#6fe3f0" stroke-width="6" stroke-linecap="round"/><text id="tLeft" y="-2" font-size="25">00:00</text><text class="small" id="tState" y="20">BOŞ</text></svg><div class="title">ZAMANLAYICI</div><div class="sub" id="tInfo"></div></div>
+  </div>
+  <div class="tools"><button class="tbtn" id="tAdd">+1 DK</button><button class="tbtn" id="tPause">DURAKLAT</button><button class="tbtn" id="tCancel">İPTAL</button></div>
+  <div id="wbox"><div id="wtemp">–°</div><div id="wcity">–</div><div id="wdesc">yükleniyor</div><div id="wicon">◐</div><div id="wmin">–°</div><div id="wbar"><div id="wdot"></div></div><div id="wmax">–°</div></div>
+  <div class="sub" id="wmore">–</div>
+  <div class="sec"><div class="title">NOTLAR</div><div class="count"><b id="noteN">0</b>BEKLİYOR</div><div id="noteList"></div></div>
+  <div class="sec"><div class="title">HARİTA</div><div id="map"><div id="tiles"></div><div class="d"></div><div id="coords"></div></div><div class="sub" id="mapCity">–</div><div style="font-size:11px;color:#52717a;margin-top:3px">© OpenStreetMap katkıcıları</div></div>
+</div>
+<div class="modal" id="mSettings"><div class="card"><h2>AYARLAR</h2>
+  <label>GEMINI API ANAHTARI</label><input type="password" id="sKey" placeholder="Anahtarını buraya yapıştır">
+  <p>Ücretsiz anahtar: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. Anahtar yalnızca bu telefonda, uygulamanın tarayıcı deposunda (şifrelenmeden) saklanır.</p>
+  <label>ADIN (Jarvis sana nasıl hitap etsin)</label><input id="sName" placeholder="efendim">
+  <label>ŞEHİR (hava ve harita)</label><input id="sCity">
+  <label>SES</label><select id="sVoice"><option>Charon</option><option>Puck</option><option>Fenrir</option><option>Orus</option><option>Kore</option><option>Aoede</option></select>
+  <label><input type="checkbox" id="sHalf"> Jarvis konuşurken mikrofonu sustur (hoparlörde açık kalsın; kulaklıkta kapatırsan sözünü kesebilirsin)</label>
+  <label><input type="checkbox" id="sSearch"> Google araması (ücretsiz anahtarda kapalı tut; açıkken kota hatası verebilir)</label>
+  <div class="row"><button class="tbtn" data-close>VAZGEÇ</button><button class="tbtn" id="sSave">KAYDET VE BAĞLAN</button></div>
+</div></div>
+<div class="modal" id="mModels"><div class="card"><h2>AI MODELLERİ</h2>
+  <label>CANLI SES MODELİ</label><select id="sModel"><option value="gemini-3.8-live">Gemini 3.8 Live (hızlı, önerilen)</option><option value="gemini-3.8-live-extended-thinking">Gemini 3.8 Live Extended Thinking</option><option value="custom">Başka model…</option></select>
+  <label>ÖZEL MODEL KODU (“Başka model” seçiliyse)</label><input id="sCustom" placeholder="gemini-…">
+  <p style="margin-top:12px">Google model adlarını zamanla değiştirir. Bağlantı “model not found” hatası verirse güncel Live model kodunu buraya yaz.</p>
+  <div class="row"><button class="tbtn" data-close>VAZGEÇ</button><button class="tbtn" id="mSave">KAYDET</button></div>
+</div></div>
+<div class="modal" id="mInfo"><div class="card"><h2>NELER YAPABİLİR?</h2><ul>
+  <li>“Bu ne?” (önce kamerayı aç)</li><li>“5 dakikalık çay sayacı kur”</li><li>“Süt almayı not et”</li><li>“Ankara'da hava nasıl?”</li></ul>
+  <p style="margin-top:12px">Küreye dokunarak konuşmaya başla. Uygulama arka plana geçince veya ekran kilitlenince dinlemeyi bırakır; sayaç da o sırada uyaramaz.<br><br>Mikrofon açıkken ses, kamera açıkken saniyede bir görüntü Google'a gönderilir. Ücretsiz katmanda Google bu içeriği ürünlerini geliştirmek için kullanabilir.</p>
+  <div class="row"><button class="tbtn" data-close>TAMAM</button></div></div></div>
+<div class="modal" id="mConfirm"><div class="card"><h2>ONAY</h2><p id="cText" style="word-break:break-all"></p><div class="row"><button class="tbtn" id="cNo">HAYIR</button><button class="tbtn" id="cYes">AÇ</button></div></div></div>
+<script src="app.js"></script>
+</body></html>
