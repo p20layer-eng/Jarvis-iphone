@@ -1,104 +1,257 @@
 <!doctype html>
 <html lang="tr">
 <head>
-<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Jarvis">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Jarvis">
 <meta name="theme-color" content="#000000">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' blob:; worker-src blob:; manifest-src 'self'; img-src 'self' data: blob: https://tile.openstreetmap.org; media-src blob: mediastream:; connect-src wss://generativelanguage.googleapis.com https://api.open-meteo.com https://geocoding-api.open-meteo.com">
-<link rel="apple-touch-icon" href="icon.png">
-<link rel="manifest" href="manifest.webmanifest">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' blob: https://cdnjs.cloudflare.com; worker-src blob:; manifest-src 'self'; img-src 'self' data: blob:; media-src blob: mediastream:; connect-src wss://generativelanguage.googleapis.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://cdnjs.cloudflare.com">
+<link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest">
+
+<meta charset="utf-8">
+
 <title>JARVIS</title>
 <style>
 :root{--c:#6fe3f0;--dim:#5f7b82;--txt:#e8f6f8;--line:#17343a;--mono:ui-monospace,"SF Mono",Menlo,"DejaVu Sans Mono",monospace;--sans:-apple-system,"SF Pro Display","Helvetica Neue",sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--txt);font-family:var(--mono);-webkit-user-select:none;user-select:none}
-
-body{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:radial-gradient(circle at 50% 40%,#0b1d21 0,#03090a 55%,#000 100%)}
-button{font:inherit;color:inherit;background:none;border:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-[hidden]{display:none!important}
-header{display:flex;align-items:center;gap:12px;padding:12px 18px}
-#brand{font:700 15px var(--sans);letter-spacing:.42em}
-#state{font-size:12px;letter-spacing:.2em;color:var(--c);flex:1}
-header button{font-size:18px;color:var(--dim);padding:4px 6px}
-nav{display:flex;margin:0 18px;border-bottom:1px solid #14282d}
-nav button{flex:1;padding:9px;font-size:11px;letter-spacing:.22em;color:var(--dim)}
-nav .sel{color:var(--c);border-bottom:1px solid var(--c)}
-main,#panelView{flex:1;min-height:0}
-main{display:flex;flex-direction:column;align-items:center;padding:0 18px}
-#orbwrap{flex:1;min-height:0;width:100%;position:relative}
-#orb{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-#cam{position:absolute;right:0;top:12px;width:34%;max-height:48%;object-fit:cover;border:1px solid #2a5961;display:none;background:#000}
-#user{font:13px var(--sans);color:#52717a;text-align:center;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#reply{font:16px/22px var(--sans);text-align:center;max-height:110px;min-height:66px;margin-top:8px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
-.controls{display:flex;gap:8px;margin:12px 0;width:100%;justify-content:center}
-.controls button{border:1px solid #1d4a52;border-radius:8px;padding:11px 12px;font-size:11px;letter-spacing:.14em;color:var(--dim);background:#06161a}
-.on .led{background:var(--c);box-shadow:0 0 8px var(--c)}.controls .on{color:var(--c)}
-#bar{display:flex;align-items:center;gap:10px;width:100%;border-top:1px solid #14282d;padding:8px 0;color:var(--dim)}
-#input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:16px var(--mono);-webkit-user-select:text;user-select:text}
-#input::placeholder{color:#34494e;font-size:12px;letter-spacing:.2em}
-#meter{display:flex;gap:2px;align-items:flex-end;height:16px}#meter i{width:2px;height:2px;background:var(--c)}
-#panelView{display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 18px 24px}
-body.panel main{display:none}body.panel #panelView{display:block}
-.title{font-size:12px;letter-spacing:.22em;color:var(--c)}
-.sub{font-size:11px;letter-spacing:.08em;color:var(--dim);margin-top:6px;line-height:17px;text-transform:uppercase}
-svg{overflow:visible}svg text{fill:#fff;text-anchor:middle;font-family:var(--sans);font-weight:700}
+#stage{position:absolute;left:0;top:0;width:1600px;height:1000px;transform-origin:0 0;background:radial-gradient(circle 520px at 50% 46%,#0b1d21 0,#03090a 55%,#000 100%)}
+#grid{position:absolute;left:50%;top:80px;width:1000px;height:780px;margin-left:-500px;background-image:linear-gradient(#6fe3f009 1px,transparent 1px),linear-gradient(90deg,#6fe3f009 1px,transparent 1px);background-size:96px 96px;-webkit-mask-image:radial-gradient(closest-side,#000 40%,transparent);mask-image:radial-gradient(closest-side,#000 40%,transparent)}
+.a{position:absolute}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;letter-spacing:inherit}
+button:hover{color:var(--c)}
+header{position:absolute;left:28px;right:24px;top:16px;height:22px;display:flex;align-items:center;font-size:13px;letter-spacing:.2em;color:var(--dim);white-space:nowrap}
+#brand{font:700 15px var(--sans);letter-spacing:.42em;color:#fff}
+#state{margin-left:12px;color:var(--c);text-shadow:0 0 10px #6fe3f088}
+.sp{flex:1}
+header button{margin-left:30px;text-transform:uppercase}
+header button b{color:#6c8990}
+.led{display:inline-block;width:6px;height:6px;border-radius:50%;background:#37484c;margin-right:6px;vertical-align:2px}
+.on .led{background:var(--c);box-shadow:0 0 8px var(--c)}
+#hclock{margin-left:28px;color:#fff;letter-spacing:.1em}
+.title{font-size:13px;letter-spacing:.22em;color:var(--c);text-shadow:0 0 10px #6fe3f077}
+.sub{font-size:12px;letter-spacing:.1em;color:var(--dim);margin-top:6px;line-height:18px;text-transform:uppercase}
+.rule{position:absolute;width:250px;height:1px;left:36px;background:radial-gradient(circle,#619da4 1px,transparent 1.5px) 0 0/3px 3px no-repeat,radial-gradient(circle,#619da4 1px,transparent 1.5px) 100% 0/3px 3px no-repeat}
+.kv{font-size:12px;line-height:18px;letter-spacing:.06em}
+.kv div{display:flex}.kv span:first-child{width:67px;color:var(--c)}.kv span:last-child{color:#90a6ab}
+svg{overflow:visible}
+svg text{fill:#fff;text-anchor:middle;font-family:var(--sans);font-weight:700}
 svg text.small{fill:var(--dim);font:400 11px var(--mono);letter-spacing:.25em}
-.gauges{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}.gauges svg{width:100%;max-width:165px;height:auto}
-.tools{display:flex;gap:6px;justify-content:center;margin:12px 0}
-.tbtn{border:1px solid #1d4a52;border-radius:4px;padding:9px 13px;font-size:11px;letter-spacing:.14em;color:#9fd9e0;background:#06161a}
-.sec{margin-top:18px;padding-top:12px;border-top:1px solid #12262a}
+.tbtn{border:1px solid #1d4a52;border-radius:3px;padding:6px 13px;font-size:12px;letter-spacing:.14em;color:#9fd9e0;background:#06161a}
+#right{position:absolute;right:34px;top:74px;width:300px}
 #wbox{height:103px;border:1px solid #2a4b52;background:linear-gradient(135deg,#12282d,#050c0e 70%);position:relative}
 #wtemp{position:absolute;left:16px;top:10px;font:700 31px var(--sans)}
-#wcity{position:absolute;left:76px;top:20px;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
-#wdesc{position:absolute;left:76px;top:39px;font-size:12px;color:var(--dim)}
-#wicon{position:absolute;right:16px;top:14px;font-size:21px;color:var(--c)}
+#wcity{position:absolute;left:70px;top:25px;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+#wdesc{position:absolute;left:70px;top:44px;font-size:12px;letter-spacing:.1em;color:var(--dim)}
+#wicon{position:absolute;right:16px;top:14px;font-size:21px;color:var(--c);text-shadow:0 0 12px var(--c)}
 #wmin,#wmax{position:absolute;top:73px;font-size:12px;color:var(--dim)}#wmin{left:16px}#wmax{right:18px}
 #wbar{position:absolute;left:50px;right:52px;top:79px;height:1px;background:#31545b}
-#wdot{position:absolute;top:-3px;width:7px;height:7px;margin-left:-3px;border-radius:50%;background:var(--c);left:50%}
-.count{margin-top:7px;font-size:11px;letter-spacing:.2em;color:var(--dim)}.count b{font:700 24px var(--sans);color:#fff;margin-right:9px}
-#noteList div{display:flex;align-items:center;gap:10px;font-size:13px;color:#a9bdc1;padding:4px 0}#noteList span{flex:1;overflow-wrap:anywhere}#noteList button{color:var(--c);padding:6px 12px}
-#map{margin-top:6px;height:150px;border:1px solid #24464d;position:relative;overflow:hidden;background:#04171c}
+#wdot{position:absolute;top:-3px;width:7px;height:7px;margin-left:-3px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);left:50%}
+.sec{margin-top:15px;padding-bottom:12px;border-bottom:1px dotted #12262a}
+.count{margin-top:7px;font-size:11px;letter-spacing:.2em;color:var(--dim)}
+.count b{font:700 24px var(--sans);color:#fff;margin-right:9px;letter-spacing:0}
+.segs{display:flex;gap:2px;margin:9px 0 9px}.segs i{width:23px;height:6px;background:#0c1d21}.segs i.f{background:var(--c)}
+.list div{display:flex;font-size:12px;line-height:18px}
+.list span:first-child{width:67px;flex:none;color:var(--c);text-transform:uppercase}
+.list span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#a9bdc1}
+.list .past span{color:#3d5358}
+.list .empty{color:var(--dim)}
+#map{margin-top:6px;width:300px;height:150px;border:1px solid #24464d;position:relative;overflow:hidden;background:#04171c}
 #tiles{position:absolute;inset:0;filter:grayscale(1) invert(1) sepia(1) hue-rotate(140deg) saturate(4) brightness(.62) contrast(1.15)}
-#tiles img{position:absolute;width:256px;height:256px;max-width:none}
-#map .d{position:absolute;left:50%;top:72px;width:7px;height:7px;margin-left:-3px;border-radius:50%;background:#c9fbff;box-shadow:0 0 9px var(--c)}
-#coords{position:absolute;right:8px;bottom:6px;font-size:11px;text-shadow:0 0 4px #000}
-.modal{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:9;padding:calc(env(safe-area-inset-top) + 12px) 14px 14px}
+#tiles img{position:absolute;width:256px;height:256px}
+#map .h,#map .v{position:absolute;background:#6fe3f055}#map .h{left:0;right:0;top:75px;height:1px}#map .v{top:0;bottom:0;left:150px;width:1px}
+#map .d{position:absolute;left:147px;top:72px;width:7px;height:7px;border-radius:50%;background:#c9fbff;box-shadow:0 0 9px var(--c)}
+#coords{position:absolute;right:8px;bottom:6px;font-size:11px;text-shadow:0 0 4px #000,0 0 4px #000}
+#orb{position:absolute;left:50%;top:460px;width:520px;height:520px;margin:-260px 0 0 -260px}
+#user,#reply{position:absolute;left:50%;width:760px;margin-left:-380px;text-align:center;font-family:var(--sans)}
+#user{top:870px;font-size:13px;color:#3f585e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#reply{bottom:79px;font-size:15px;line-height:21px;max-height:63px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;-webkit-user-select:text;user-select:text}
+#bar{position:absolute;left:50%;top:935px;width:758px;margin-left:-379px;border-top:1px solid #14282d;height:48px;display:flex;align-items:center;gap:15px;padding:0 17px;font-size:12px;letter-spacing:.22em;color:var(--dim)}
+#input{flex:1;background:none;border:0;outline:0;color:#fff;font:13px var(--mono);letter-spacing:.1em;-webkit-user-select:text;user-select:text}
+#input::placeholder{color:#34494e;letter-spacing:.22em}
+#meter{display:flex;gap:2px;align-items:flex-end;height:16px}#meter i{width:2px;height:2px;background:var(--c)}
+#corner{position:absolute;right:26px;bottom:20px;display:flex;gap:6px}
+#corner button{border:1px solid #172a2f;border-radius:7px;height:35px;padding:0 13px;font-size:12px;letter-spacing:.22em;color:var(--dim)}
+#cam{position:absolute;left:330px;bottom:130px;width:270px;border:1px solid #2a5961;display:none;background:#000;transform:scaleX(-1)}
+.modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:9}
 .modal.show{display:flex}
-.card{width:100%;max-width:520px;max-height:100%;overflow:auto;background:#050f12;border:1px solid #24505a;border-radius:10px;padding:20px}
+.card{width:520px;max-height:92vh;overflow:auto;background:#050f12;border:1px solid #24505a;border-radius:8px;padding:24px;box-shadow:0 0 50px #6fe3f022}
 .card h2{font-size:14px;letter-spacing:.22em;color:var(--c);margin-bottom:8px}
-.card label{display:block;font-size:11px;letter-spacing:.12em;color:#8aa6ac;margin:14px 0 6px}
-.card input:not([type=checkbox]),.card select{width:100%;background:#020708;border:1px solid #1d4048;border-radius:5px;padding:10px;color:#fff;font:16px var(--mono);-webkit-user-select:text;user-select:text}
-.card p,.card li{font:13px/1.6 var(--sans);color:#a9c0c5}.card ul{padding-left:18px}
-.row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
-a{color:var(--c)}
+.card label{display:block;font-size:11px;letter-spacing:.14em;color:#8aa6ac;margin:15px 0 6px}
+.card input:not([type=checkbox]),.card select{width:100%;background:#020708;border:1px solid #1d4048;border-radius:4px;padding:9px;color:#fff;font:12px var(--mono);-webkit-user-select:text;user-select:text}
+.card p,.card li{font:13px/1.6 var(--sans);color:#a9c0c5;-webkit-user-select:text;user-select:text}.card ul{padding-left:18px}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+a{color:var(--c);cursor:pointer;text-decoration:underline}
+#stage{background:radial-gradient(circle 560px at 50% 45%,#0a1c1e 0,#040808 55%,#000 100%)}
+#brand{color:#aff5fd;text-shadow:0 0 14px #50eafb}
+#orb{top:462px;width:700px;height:700px;margin:-350px 0 0 -350px;pointer-events:none}
+.hud{position:absolute;height:17px;margin-left:20px;background:linear-gradient(90deg,#0f2123,#1c3b3e 80%,#081516);border:1px solid #228994}
+.hud i{position:absolute;left:0;right:0;bottom:-8px;height:4px;background:linear-gradient(90deg,#8ff1fc 16%,#228994 16%,#228994 78%,#8ff1fc 78%)}
+.hud2{position:absolute;left:318px;right:372px;top:150px;bottom:195px;border:1px solid #20484c44;border-bottom:0;pointer-events:none}
+.side{position:absolute;right:12px;top:58px;bottom:95px;width:6px;border-left:2px solid #2ca0ad;border-right:1px solid #20484c}
+#quick{position:absolute;left:50%;bottom:150px;width:980px;margin-left:-490px;display:flex;justify-content:center;gap:6px;z-index:2}
+#quick button{border:1px solid #228994;background:#071112cc;color:#8ff1fc;padding:8px 12px;font-size:11px;letter-spacing:.12em}
+#quick button:hover,.grid button:hover{background:#122d30;color:#fff}
+#user{top:auto;bottom:122px}
+#reply{bottom:70px;max-height:46px;font-size:14px}
+#cam{bottom:210px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:12px}
+#result{display:none;margin-top:12px;max-height:180px;overflow:auto;background:#000;border:1px solid #1c3b3e;padding:10px;font:12px/1.5 var(--mono);color:#aff5fd;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
+.items div{display:flex;gap:8px;align-items:center;font:13px var(--sans);color:#bce5ea;padding:3px 0}.items span{flex:1;overflow-wrap:anywhere}
+#brand{position:relative}#brand small{position:absolute;left:0;top:calc(100% + 4px);white-space:nowrap;font:9px var(--mono);letter-spacing:.16em;color:#6ab8c1;text-shadow:none}
+#news{position:fixed;inset:0;z-index:5;display:none;overflow:hidden;background:#030a0b;color:#f0feff;user-select:none;-webkit-user-select:none}
+#news.show{display:block}
+#newsCam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.nshade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#041214cc 0,#04121422 20%,#8ff4ff10 45%,#041214a6 66%,#030a0bee 100%)}
+#news button{border:1px solid #9ef5ff66;background:#0b272ab8;color:#d3fbff;padding:8px 13px;font:11px var(--mono);letter-spacing:.12em;cursor:pointer}
+#news button:hover,#news button.on{background:#9ef5ff;color:#06262a}
+#news header{position:absolute;left:24px;right:24px;top:16px;display:flex;gap:9px;align-items:center}#news header .sp{flex:1}
+#news h1{margin:0;font:700 19px var(--sans);letter-spacing:.34em;color:#d3fbff;text-shadow:0 0 16px #6ff1ff}
+#news header p{margin:5px 0 0;font:10px var(--mono);letter-spacing:.1em;color:#b6f8ff}
+#nTabs{position:absolute;left:20px;right:20px;top:72px;display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+#nTabs button i{font-style:normal;margin-left:7px;opacity:.6}
+#nStage{position:absolute;left:0;right:0;bottom:104px;height:326px}
+.nhead{display:flex;align-items:center;justify-content:center;gap:16px;height:34px}
+.nhead h2{margin:0;font:700 17px var(--sans);letter-spacing:.28em;text-shadow:0 0 12px #6ff1ff}.nhead span{font:12px var(--mono);color:#b6f8ff;min-width:52px}
+#nMessage{position:absolute;left:40px;right:40px;top:40px;text-align:center;font:13px var(--sans);color:#d3fbff;z-index:2;pointer-events:none}
+#nView{position:absolute;left:0;right:0;top:62px;height:258px;touch-action:none;cursor:grab}
+#nTrack{display:flex;gap:18px;width:max-content;transition:transform .28s cubic-bezier(.2,.8,.3,1)}#nTrack.dragging{transition:none}
+.ncard{width:300px;height:232px;margin-top:10px;display:flex;flex-direction:column;gap:7px;padding:12px;overflow:hidden;background:linear-gradient(160deg,#144045cc,#071a1cd9);border:1px solid #9ef5ff4d;border-top:3px solid #9ef5ffaa;border-radius:4px;opacity:.7;transition:opacity .2s,transform .2s,box-shadow .2s}
+.ncard.on{opacity:1;transform:scale(1.07);border-color:#c2f9ff;box-shadow:0 0 30px #6ff1ff77}
+.ntop{display:flex;gap:8px;align-items:center;font:10px var(--mono);color:#b6f8ff}.ntop b{font-size:14px;color:#fff}.ntop span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ntop em{font-style:normal;background:#6ff1ff;color:#031e21;padding:2px 5px;font-weight:700}
+.ncard img{width:100%;height:88px;object-fit:cover;flex:none;pointer-events:none}
+.ncard h3{margin:0;font:600 15px/1.35 var(--sans);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
+.ncard img+h3{font-size:13px;-webkit-line-clamp:3}
+.ncard small{margin-top:auto;font:10px var(--mono);color:#95d2d9}
+#news #nLeft,#news #nRight{position:absolute;top:156px;width:40px;height:62px;padding:0;font-size:28px}#nLeft{left:14px}#nRight{right:14px}
+#nSay{position:absolute;left:12%;right:12%;bottom:62px;max-height:38px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font:14px/1.35 var(--sans);text-shadow:0 1px 5px #000}
+.nhelp{position:absolute;left:0;right:0;bottom:40px;text-align:center;font:10px var(--mono);letter-spacing:.1em;color:#8ac3c9}
+.nticker{position:absolute;left:0;right:0;bottom:0;height:30px;display:flex;align-items:center;background:#08272ae6;border-top:1px solid #9ef5ff66;font:12px var(--sans);white-space:nowrap}
+.nticker b{padding:0 14px;height:100%;display:flex;align-items:center;background:#9ef5ff;color:#06262a;letter-spacing:.14em;z-index:1}.nticker div{flex:1;overflow:hidden}
+#nTickerText{display:inline-block;padding-left:100%;animation:ticker 80s linear infinite}@keyframes ticker{to{transform:translateX(-100%)}}
+#nDetail{position:absolute;left:50%;top:50%;width:min(640px,88vw);max-height:72vh;overflow:auto;transform:translate(-50%,-50%);display:none;padding:24px;background:#061b1df2;border:1px solid #c2f9ff;box-shadow:0 0 60px #6ff1ff66;z-index:3}
+#nDetail.show{display:block}#nDetail h2{font:600 21px/1.35 var(--sans);margin:8px 0 12px}#nDetail p{margin:0;font:14px/1.55 var(--sans)}#nDetail #dMeta,#nDetail .dnote{font:11px var(--mono);color:#b6f8ff}#nDetail .dnote{margin-top:14px}#nDetail div{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+#news #nDetail button{padding:13px 18px}
+#handDot{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid #c2f9ff;border-radius:50%;box-shadow:0 0 16px #6ff1ff,inset 0 0 9px #6ff1ff;display:none;pointer-events:none;z-index:6}
+#handDot.pinch{background:#8ff4ffcc;width:24px;height:24px;margin:-12px 0 0 -12px}
+@media(max-height:760px){#nStage{bottom:96px}.nhelp{display:none}#nSay{bottom:38px}}
+#sleep{position:fixed;inset:0;z-index:8;display:none;flex-direction:column;align-items:center;justify-content:center;background:#010505f7;cursor:pointer;color:#d3fbff;text-align:center}
+#sleep.show{display:flex}
+#sleep i{width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,#d3fbff 0 6%,#6ff1ff 18%,#6ff1ff22 55%,transparent 70%);animation:breathe 4s ease-in-out infinite}@keyframes breathe{50%{transform:scale(1.35);opacity:.45}}
+#sleep h2{margin:34px 0 12px;font:700 22px var(--sans);letter-spacing:.4em}#sleep p{margin:0;font:13px var(--mono);letter-spacing:.2em}#sleep small{margin-top:14px;font:11px var(--mono);color:#6fa3a9}
+#soundTrain{color:#fff;font-weight:600;min-height:20px}
+#nBig{position:absolute;left:3%;right:3%;top:64px;bottom:108px;display:none;grid-template-columns:1.45fr 1fr;gap:22px;padding:20px;background:#061b1dfa;border:1px solid #c2f9ff;box-shadow:0 0 80px #6ff1ff77;z-index:4}
+#nBig.show{display:grid;animation:bigIn .45s cubic-bezier(.2,.9,.3,1.15)}@keyframes bigIn{from{opacity:0;transform:scale(.28) translateY(45%)}to{opacity:1;transform:none}}
+#bigPicture{margin:0;position:relative;min-height:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#144045,#041112);overflow:hidden}
+#bigImg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0}#bigPicture.has #bigImg{opacity:1}
+#bigImgNote{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;font:11px var(--mono);color:#d3fbff;background:#041112c4;text-align:center}
+.bigText{display:flex;flex-direction:column;gap:14px;min-height:0;overflow:auto}.bigText h2{margin:0;font:700 27px/1.3 var(--sans)}.bigText p{margin:0;font:15px/1.55 var(--sans)}.bigText #bigMeta{font:11px var(--mono);color:#b6f8ff}.bigText div{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}.bigText small{font:10px var(--mono);color:#8ac3c9}
+#news .bigText button{padding:13px 16px}
+@media(max-width:900px){#nBig{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}
+#hand2{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid #c2f9ff;border-radius:50%;box-shadow:0 0 16px #6ff1ff,inset 0 0 9px #6ff1ff;display:none;pointer-events:none;z-index:6}
+#hand2.pinch{background:#8ff4ffcc;width:24px;height:24px;margin:-12px 0 0 -12px}
+
+/* ===== iPhone düzeni (Jarvis'in mavi görünümü korunur) ===== */
+html,body{height:100%;overflow:hidden}
+#bAuto,#bNewsTop,#bModels,#bCenter,#bQuit,#hclock,#bNews,#quick [data-say],#quick [data-act],#grid,.hud,.hud2,.side,.a,.rule,#user,#bHush,#cam{display:none!important}
+body{position:fixed;inset:0}
+#stage{position:fixed!important;inset:0;width:100%!important;height:100%!important;transform:none!important;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 6px) 14px calc(env(safe-area-inset-bottom) + 118px);gap:8px}
+#stage>*{position:static!important;transform:none!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;margin:0}
+header{order:0;height:auto!important;flex-wrap:wrap;gap:6px 12px;padding:2px 0;font-size:11px}
+header button{margin:0!important}
+#brand small{display:none}
+#orb{order:1;width:min(76vw,330px)!important;height:min(76vw,330px)!important;align-self:center;margin:-6px 0!important}
+#mTimer{order:2;display:none;text-align:center;font:700 15px var(--mono);letter-spacing:.2em;color:var(--c)}
+#reply{order:3;width:100%!important;max-height:none!important;min-height:44px;font-size:15px;text-align:center}
+#right{order:4;width:100%!important}
+#right .sec:nth-of-type(n+3),#map,#right>.title,#right>.sub,#right>div:last-child{display:none!important}
+#quick{order:5;width:100%!important;display:flex;justify-content:center}
+#quick button{padding:9px 12px}
+#bar{position:fixed!important;left:12px!important;right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;top:auto!important;width:auto!important;margin:0!important;background:#020a0c;border:1px solid #17343a;z-index:5}
+#bar #meter{display:none}
+#corner{display:none!important}
+.card{width:92vw!important;max-width:520px}
 </style>
 </head>
 <body>
-<header><span id="brand">JARVIS</span><span id="state">HAZIR</span><button id="bModels" aria-label="AI Modelleri">◈</button><button id="bSettings" aria-label="Ayarlar">⚙</button><button id="bInfo" aria-label="Bilgi">ⓘ</button></header>
-<nav><button id="tabMain" class="sel">ASİSTAN</button><button id="tabPanel">PANEL</button></nav>
-<main>
-  <div id="orbwrap"><canvas id="orb" width="1040" height="1040"></canvas><video id="cam" autoplay playsinline muted></video></div>
-  <div id="user"></div><div id="reply"><div id="replyText"></div></div>
-  <div class="controls"><button id="bMic"><span class="led"></span>MİKROFON</button><button id="bCam"><span class="led"></span>KAMERA</button><button id="bFlip" hidden>⟲ ÇEVİR</button></div>
-  <div id="bar"><button id="bAttach" aria-label="Dosya ekle">📎</button><input id="input" placeholder="KONUŞ YA DA YAZ" autocomplete="off" enterkeyhint="send"><div id="meter"></div><input type="file" id="file" accept="image/*,.txt,.md,.csv,.json" hidden></div>
-</main>
-<div id="panelView">
-  <div class="gauges">
-    <div><svg viewBox="-95 -95 190 190"><g id="ticks1"></g><circle r="71" fill="none" stroke="#0d2429" stroke-width="7"/><path id="arcMin" fill="none" stroke="#63cbd8" stroke-width="7"/><path id="arcSec" fill="none" stroke="#d9794a" stroke-width="2"/><g id="hand"><path d="M0 -52V-82" stroke="#6fe3f0" stroke-width="1.5"/><circle cy="-82" r="3" fill="#6fe3f0"/></g><text id="bigclock" y="8" font-size="25">--:--</text></svg><div class="title">ZAMAN</div><div class="sub" id="date"></div></div>
-    <div><svg viewBox="-95 -95 190 190"><g id="ticks3"></g><circle r="64" fill="none" stroke="#0d2429" stroke-width="6"/><path id="tArc" fill="none" stroke="#6fe3f0" stroke-width="6" stroke-linecap="round"/><text id="tLeft" y="-2" font-size="25">00:00</text><text class="small" id="tState" y="20">BOŞ</text></svg><div class="title">ZAMANLAYICI</div><div class="sub" id="tInfo"></div></div>
-  </div>
-  <div class="tools"><button class="tbtn" id="tAdd">+1 DK</button><button class="tbtn" id="tPause">DURAKLAT</button><button class="tbtn" id="tCancel">İPTAL</button></div>
-  <div id="wbox"><div id="wtemp">–°</div><div id="wcity">–</div><div id="wdesc">yükleniyor</div><div id="wicon">◐</div><div id="wmin">–°</div><div id="wbar"><div id="wdot"></div></div><div id="wmax">–°</div></div>
-  <div class="sub" id="wmore">–</div>
-  <div class="sec"><div class="title">NOTLAR</div><div class="count"><b id="noteN">0</b>BEKLİYOR</div><div id="noteList"></div></div>
-  <div class="sec"><div class="title">HARİTA</div><div id="map"><div id="tiles"></div><div class="d"></div><div id="coords"></div></div><div class="sub" id="mapCity">–</div><div style="font-size:11px;color:#52717a;margin-top:3px">© OpenStreetMap katkıcıları</div></div>
+<div id="stage">
+<div id="grid"></div>
+<header>
+  <span id="brand">JARVIS<small>AKİF HAMDİ YILMAZ’IN ÖZEL ASİSTANI</small></span><span id="state">HAZIR</span><span class="sp"></span>
+  <button id="bMic"><span class="led"></span>Mikrofon <b>kapalı</b></button>
+  <button id="bNewsTop"><span class="led"></span>Haber <b>ağı</b></button>
+  <button id="bSound"><span class="led"></span>Alkış <b>açık</b></button>
+  <button id="bCam"><span class="led"></span>Kamera <b>kapalı</b></button>
+  <button id="bAuto"><span class="led"></span>Otonom <b>kapalı</b></button>
+  <button id="bModels">AI Modelleri</button>
+  <button id="bSettings">Ayarlar</button>
+  <span id="hclock">--:--</span>
+</header>
+
+<svg class="a" style="left:65px;top:78px" width="190" height="190" viewBox="-95 -95 190 190">
+  <g id="ticks1"></g><circle r="71" fill="none" stroke="#112426" stroke-width="7"/>
+  <path id="arcMin" fill="none" stroke="#6fdbe7" stroke-width="7"/><path id="arcSec" fill="none" stroke="#66cfdb" stroke-width="2"/>
+  <g id="hand"><path d="M0 -52V-82" stroke="#6fe3f0" stroke-width="1.5"/><circle cy="-82" r="3" fill="#6fe3f0"/></g>
+  <text id="bigclock" y="8" font-size="25">--:--</text>
+</svg>
+<div class="a" style="left:36px;top:274px"><div class="title">ZAMAN</div><div class="sub" id="date"></div></div>
+<div class="rule" style="top:317px"></div><div class="rule" style="top:331px"></div>
+
+<svg class="a" style="left:86px;top:356px" width="150" height="150" viewBox="-75 -75 150 150">
+  <g id="ticks2"></g><circle r="40" fill="none" stroke="#173235" stroke-dasharray="1 7"/>
+  <path id="cpuBg" fill="none" stroke="#112426" stroke-width="9"/><path id="cpuArc" fill="none" stroke="#6fe3f0" stroke-width="9" stroke-dasharray="5 2"/>
+  <text id="cpu" y="0" font-size="23">–</text><text class="small" y="20">CPU %</text>
+</svg>
+<div class="a" style="left:36px;top:527px;width:250px"><div class="title">SİSTEM</div>
+  <div class="kv" style="margin-top:8px"><div><span>PİL</span><span id="bat">–</span></div><div><span>RAM</span><span id="ram">–</span></div><div><span>DİSK</span><span id="disk">–</span></div></div></div>
+<div class="rule" style="top:606px"></div><div class="rule" style="top:621px"></div>
+
+<svg class="a" style="left:80px;top:630px" width="162" height="162" viewBox="-81 -81 162 162">
+  <g id="ticks3"></g><circle r="64" fill="none" stroke="#112426" stroke-width="6"/>
+  <path id="tArc" fill="none" stroke="#6fe3f0" stroke-width="6" stroke-linecap="round"/>
+  <text id="tLeft" y="-2" font-size="25">00:00</text><text class="small" id="tState" y="20">BOŞ</text>
+</svg>
+<div class="a" style="left:36px;top:797px"><div class="title">ZAMANLAYICI</div><div class="sub" id="tInfo">“5 dakikalık çay sayacı kur”</div></div>
+<div class="a" style="left:36px;top:851px;display:flex;gap:5px"><button class="tbtn" id="tAdd">+1 DK</button><button class="tbtn" id="tPause">DURAKLAT</button><button class="tbtn" id="tCancel">İPTAL</button></div>
+
+<div id="mTimer"></div>
+<canvas id="orb" width="1400" height="1400"></canvas>
+<video id="cam" autoplay playsinline muted></video>
+
+<div id="right">
+  <div id="wbox"><div id="wtemp">–°</div><div id="wcity">–</div><div id="wdesc">yükleniyor</div><div id="wicon">◐</div>
+    <div id="wmin">–°</div><div id="wbar"><div id="wdot"></div></div><div id="wmax">–°</div></div>
+  <div class="sec" style="margin-top:10px"><div class="title">HAVA</div><div class="sub" id="wmore">–</div></div>
+  <div class="sec"><div class="title">TAKVİM</div><div class="count"><b id="evN">0</b>BUGÜN</div><div class="segs" id="evSeg"></div><div class="list" id="evList"></div></div>
+  <div class="sec"><div class="title">ANIMSATICILAR</div><div class="count"><b id="reN">0</b>BEKLİYOR</div><div class="segs" id="reSeg"></div><div class="list" id="reList"></div></div>
+  <div id="map"><div id="tiles"></div><div class="h"></div><div class="v"></div><div class="d"></div><div id="coords"></div></div>
+  <div class="title" style="margin-top:10px">HARİTA</div><div class="sub" id="mapCity">–</div>
+  <div style="font-size:11px;color:#2f4143;margin-top:2px">© OpenStreetMap katkıcıları</div>
 </div>
+
+<div class="hud" style="left:310px;top:52px;width:600px"><i></i></div>
+<div class="hud2"></div><div class="side"></div>
+<div id="quick">
+  <button data-say="Ekranıma bak ve ne gördüğünü kısaca açıkla.">◉ EKRANI ANALİZ ET</button>
+  <button data-act="report">▤ SİSTEM RAPORU</button>
+  <button data-act="organize">▦ MASAÜSTÜNÜ DÜZENLE</button>
+  <button id="bNews">◈ HABER AĞI</button>
+  <button id="bDoc">▥ PDF / EXCEL OKU</button>
+  <button id="bCenter">✦ KOMUT MERKEZİ</button>
+</div>
+<div id="user"></div><div id="reply"><div id="replyText">Başlamak için Ayarlar'dan Gemini API anahtarını gir.</div></div>
+<div id="bar">
+  <button id="bAttach" title="Resim veya metin dosyası ekle"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.3 3.3 0 014.7 4.7l-8.5 8.5a1.7 1.7 0 01-2.4-2.4L15.500 7"/></svg></button>
+  <span style="color:var(--c)">›</span><input id="input" placeholder="KONUŞ YA DA YAZ" autocomplete="off" spellcheck="false">
+  <div id="meter"></div><span>/ YAZ</span>
+  <input type="file" id="file" accept="image/*,.pdf,.xlsx,.xlsm,.docx,.pptx,.txt,.md,.csv,.tsv,.json,.log" hidden>
+</div>
+<div id="corner"><button id="bHush" hidden>■ SUS</button><button id="bInfo">ⓘ</button><button id="bQuit">⏻ KAPAT</button></div>
+</div>
+
 <div class="modal" id="mSettings"><div class="card"><h2>AYARLAR</h2>
   <label>GEMINI API ANAHTARI</label><input type="password" id="sKey" placeholder="Anahtarını buraya yapıştır">
-  <p>Ücretsiz anahtar: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. Anahtar yalnızca bu telefonda, uygulamanın tarayıcı deposunda (şifrelenmeden) saklanır.</p>
+  <p>Ücretsiz anahtar: <a id="getKey">Google AI Studio</a>. Anahtar Mac'inin Anahtar Zinciri'nde saklanır.</p>
   <label>ADIN (Jarvis sana nasıl hitap etsin)</label><input id="sName" placeholder="efendim">
   <label>ŞEHİR (hava ve harita)</label><input id="sCity">
   <label>SES</label><select id="sVoice"><option>Charon</option><option>Puck</option><option>Fenrir</option><option>Orus</option><option>Kore</option><option>Aoede</option></select>
@@ -112,10 +265,61 @@ a{color:var(--c)}
   <p style="margin-top:12px">Google model adlarını zamanla değiştirir. Bağlantı “model not found” hatası verirse güncel Live model kodunu buraya yaz.</p>
   <div class="row"><button class="tbtn" data-close>VAZGEÇ</button><button class="tbtn" id="mSave">KAYDET</button></div>
 </div></div>
+<section id="news">
+  <video id="newsCam" autoplay playsinline muted></video><div class="nshade"></div>
+  <header><div><h1>JARVIS HABER AĞI</h1><p><span id="nTime"></span> · <span id="nHand">Kamera hazırlanıyor</span></p></div>
+    <span class="sp"></span><button id="bNewsRefresh">YENİLE</button><button id="bNewsCam">KAMERA: AÇIK</button><button id="bNewsClose">AĞI KAPAT ✕</button></header>
+  <nav id="nTabs"></nav>
+  <div id="nStage">
+    <div class="nhead"><button id="nPrev"></button><h2 id="nName"></h2><span id="nCount"></span><button id="nNext"></button></div>
+    <div id="nMessage"></div>
+    <div id="nView"><div id="nTrack"></div></div>
+    <button id="nLeft" aria-label="önceki haber">‹</button><button id="nRight" aria-label="sonraki haber">›</button>
+  </div>
+  <div id="nSay"></div>
+  <div class="nhelp">✌ KISTIR + SAĞA/SOLA: HABERLER · KISTIR + YUKARI/AŞAĞI: BÖLÜM · KISA KISTIR: AÇ · İKİ ELLE TUT + YUKARI ÇAPRAZLARA AÇ: BÜYÜT VE ANLAT · AÇIK AVUÇ: KAPAT</div>
+  <div class="nticker"><b>AKIŞ</b><div><span id="nTickerText"></span></div></div>
+  <section id="nBig" aria-label="Büyük haber">
+    <figure id="bigPicture"><img id="bigImg" alt="Haber resmi"><figcaption id="bigImgNote"></figcaption></figure>
+    <div class="bigText"><p id="bigMeta"></p><h2 id="bigTitle"></h2><p id="bigSummary"></p>
+      <div><button id="bigAgain">YENİDEN ANLAT</button><button id="bigOpen">KAYNAĞI AÇ</button><button id="bigClose">KAPAT</button></div>
+      <small>Kapatmak için açık avucunu 1 saniye sabit tut.</small></div>
+  </section>
+  <div id="nDetail"><p id="dMeta"></p><h2 id="dTitle"></h2><p id="dSummary"></p><p class="dnote">Haber akışlarından otomatik toplandı; doğrulanmadı.</p>
+    <div><button id="dBig">BÜYÜT VE ANLAT</button><button id="dTell">JARVIS ANLATSIN</button><button id="dOpen">KAYNAĞI AÇ</button><button id="dClose">KAPAT</button></div></div>
+  <div id="hand2" class="handring"></div><div id="handDot"></div>
+</section>
+<div id="sleep" role="button"><i></i><h2>JARVIS UYKUDA</h2><p>Uyandırmak için İKİ KEZ ALKIŞLA</p><small>veya ekrana tıkla · ⌥ Boşluk</small></div>
+<div class="modal" id="mSound"><div class="card" style="width:600px"><h2>SES KONTROLÜ</h2>
+  <p><b>İki kez alkış:</b> uyut / uyandır<br><b>Bir kez parmak şıklatma:</b> mikrofonu aç / kapat</p>
+  <label><input type="checkbox" id="sSound"> Alkış ve şıklatma ile kontrol (açıkken donanım mikrofonu hep açık kalır; algılama bu Mac'te yapılır)</label>
+  <label>HASSASİYET</label><select id="sSense"><option value="low">Düşük (gürültülü ortam)</option><option value="normal">Normal</option><option value="high">Yüksek (sesin zor algılanıyorsa)</option></select>
+  <p id="soundState"></p>
+  <p>Daha doğru ayırt etmesi için kendi seslerini öğret. Sessiz bir odada, her zamanki oturduğun yerden yap.</p>
+  <div class="row"><button class="tbtn" id="bTrainClap">ALKIŞI ÖĞRET</button><button class="tbtn" id="bTrainSnap">ŞIKLATMAYI ÖĞRET</button><button class="tbtn" id="bForget">SIFIRLA</button></div>
+  <p id="soundTrain" aria-live="polite"></p><p id="soundLast">Bu ekran açıkken sesler yalnızca denenir, komut çalışmaz.</p>
+  <div class="row"><button class="tbtn" data-close>TAMAM</button></div>
+</div></div>
+<div class="modal" id="mCenter"><div class="card" style="width:720px"><h2>KOMUT MERKEZİ</h2>
+  <p>Bu düğmeler Gemini kotası harcamaz.</p>
+  <div class="grid">
+    <button class="tbtn" data-act="report">Sistem raporu</button><button class="tbtn" data-act="large">İndirilenlerde büyük dosyalar</button>
+    <button class="tbtn" data-act="apps">Açık uygulamalar</button><button class="tbtn" data-act="organize">Masaüstünü düzenle</button>
+    <button class="tbtn" data-act="organizeDl">İndirilenleri düzenle</button><button class="tbtn" data-act="undo">Son düzenlemeyi geri al</button>
+    <button class="tbtn" data-act="shot">Masaüstüne ekran görüntüsü</button><button class="tbtn" data-act="dark">Karanlık modu değiştir</button>
+    <button class="tbtn" data-act="awake" id="bAwake">Mac'i uyanık tut: kapalı</button><button class="tbtn" data-act="sleep">Ekranı kapat</button>
+    <button class="tbtn" data-act="sources">Son arama kaynakları</button><button class="tbtn" data-act="about">Hakkında</button>
+    <button class="tbtn" data-act="log">Sohbeti masaüstüne kaydet</button>
+  </div>
+  <pre id="result"></pre>
+  <label>RUTİNLER (“Jarvis, odaklan rutinini başlat”)</label><div id="routineList" class="items"></div>
+  <label>HAFIZA (“Bunu aklında tut: …”)</label><div id="memoryList" class="items"></div>
+  <div class="row"><button class="tbtn" data-close>KAPAT</button></div>
+</div></div>
 <div class="modal" id="mInfo"><div class="card"><h2>NELER YAPABİLİR?</h2><ul>
-  <li>“Bu ne?” (önce kamerayı aç)</li><li>“5 dakikalık çay sayacı kur”</li><li>“Süt almayı not et”</li><li>“Ankara'da hava nasıl?”</li></ul>
-  <p style="margin-top:12px">Küreye dokunarak konuşmaya başla. Uygulama arka plana geçince veya ekran kilitlenince dinlemeyi bırakır; sayaç da o sırada uyaramaz.<br><br>Mikrofon açıkken ses, kamera açıkken saniyede bir görüntü Google'a gönderilir. Ücretsiz katmanda Google bu içeriği ürünlerini geliştirmek için kullanabilir.</p>
+  <li><b>İki elle büyüt:</b> haber ağında iki elini de kıstırıp yukarı çaprazlara aç (veya B tuşu).</li><li><b>İki alkış:</b> uyut / uyandır. <b>Parmak şıklatma:</b> mikrofon. Ayarı: üstteki ALKIŞ düğmesi.</li><li><b>Haber ağı:</b> “Haber ağını aç.” “Spor haberlerine geç.” “Üçüncü haberi anlat.”</li><li><b>Web:</b> “Yapay zekâ haberlerini ayrıntılı araştır.”</li><li><b>Kontrol:</b> “Notlar’ı aç ve şunu yaz: …”</li><li>“Seni kim geliştirdi?”</li><li><b>PDF / Excel:</b> “İndirilenlerdeki rapor.pdf’i oku ve özetle.”</li><li><b>Komut Merkezi:</b> rapor, dosya düzenleme, hafıza ve rutinler</li><li>“Annem için bu e-postanın taslağını hazırla.”</li><li>“Notlar’a toplantı özeti yaz.” / “Kadıköy’e yol tarifi aç.”</li><li>“Bunu aklında tut: kahveyi sade içerim.”</li><li>“Film modu adında bir rutin oluştur: ses 60, TV uygulamasını aç.”</li><li>“Ekranımda ne var? Bu hatayı açıkla.”</li><li>“Masaüstündeki dosyaları listele.”</li><li>“Masaüstüne alışveriş listesi dosyası oluştur.”</li><li>“Sesi yüzde 30 yap, Spotify'da sonraki şarkıya geç.”</li><li>“Safari'yi aç ve hava durumunu ara.”</li><li>“Notlar'a yeni bir not yaz.”</li><li>“Diskte ne kadar boş yer var?”</li><li>Sayaç, takvim, anımsatıcı, hava durumu, kamera</li></ul>
+  <p style="margin-top:12px"><b>İzinler:</b> Terminal, AppleScript, dosya okuma ve yazma, ekran ve pano gibi işlemler onay ister. <b>Otonom mod</b> çoğu onayı kaldırır. Silme gibi tehlikeli görünen işlemlerde, ve dışarıdan içerik (dosya, ekran, pano, ek) okunduktan sonra onay yine istenir. Bu korumalar her tehlikeyi yakalayamaz.<br><br><b>⌃ ⇧ Boşluk:</b> Jarvis'i öne getirir, mikrofonu açıp kapatır; konuşuyorsa susturur. <b>Esc</b> veya <b>SUS</b>: konuşmayı durdurur. <b>/</b>: yaz.<br><br>Ses, kamera, ekran görüntüsü, okunan dosyalar ve komut çıktıları Google'a gönderilir. Ücretsiz katmanda Google bunları ürünlerini geliştirmek için kullanabilir.<br><br>Haber ağındaki el takibi bu Mac'te yapılır. Kamera düğmesi açıksa görüntü ayrıca Google'a gider. Haberler otomatik toplanır, doğrulanmaz.</p>
   <div class="row"><button class="tbtn" data-close>TAMAM</button></div></div></div>
-<div class="modal" id="mConfirm"><div class="card"><h2>ONAY</h2><p id="cText" style="word-break:break-all"></p><div class="row"><button class="tbtn" id="cNo">HAYIR</button><button class="tbtn" id="cYes">AÇ</button></div></div></div>
+<script src="shim.js"></script>
 <script src="app.js"></script>
 </body></html>
